@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
             Route::get('/create', [PurchaseRequestController::class, 'create'])->name('create');
             Route::post('/', [PurchaseRequestController::class, 'store'])->name('store');
             Route::get('/{purchase_request}', [PurchaseRequestController::class, 'show'])->name('show');
+            Route::get('/{purchase_request}/pdf', [PurchaseRequestController::class, 'generatePDF'])->name('pdf');
             
             // Supplier Products API
             Route::get('/get-supplier-items/{supplier}', [PurchaseRequestController::class, 'getSupplierItems'])

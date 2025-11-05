@@ -19,6 +19,7 @@ class User extends Authenticatable
         'role',
         'picture',
         'password',
+        'position', // Tambahkan position ke fillable
     ];
 
     protected $hidden = [

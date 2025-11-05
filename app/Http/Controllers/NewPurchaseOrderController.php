@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class NewPurchaseOrderController extends Controller
 {
@@ -23,7 +24,10 @@ class NewPurchaseOrderController extends Controller
      */
     public function index()
     {
-        $approvedPRs = PurchaseRequest::with(['items', 'requester', 'approver'])
+        // Get only approved PRs that don't have POs yet
+        $approvedPRs = PurchaseRequest::with(['items', 'requester', 'approver', 'supplier'])
+            ->where('status', 'approved')
+            ->whereDoesntHave('purchaseOrders')
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -106,7 +110,7 @@ class NewPurchaseOrderController extends Controller
                 'estimated_delivery_date' => $request->estimated_delivery_date,
                 'notes' => $request->notes,
                 'status' => 'draft',
-                'created_by' => auth()->id() ?? 1,
+                'created_by' => Auth::id() ?? 1,
                 'total_amount' => collect($request->items)->sum(fn($item) => $item['quantity'] * $item['unit_price'])
             ]);
 
@@ -216,7 +220,7 @@ class NewPurchaseOrderController extends Controller
                 'purchase_order_id' => $po->id,
                 'gr_number' => 'GR-' . date('Ymd') . '-' . str_pad($po->id, 4, '0', STR_PAD_LEFT),
                 'receipt_date' => $request->receipt_date,
-                'received_by' => auth()->id() ?? 1,
+                'received_by' => Auth::id() ?? 1,
                 'notes' => $request->notes
             ]);
 

@@ -18,8 +18,8 @@
                                class="btn btn-secondary">
                                 <i class="fas fa-file-pdf"></i> PDF
                             </a>
-                            @if($purchaseOrder->status === 'draft')
-                                <form action="{{ route('new-purchase-orders.mark-sent', $purchaseOrder->id) }}"
+                            @if($po->status === 'draft')
+                                <form action="{{ route('new-purchase-orders.mark-sent', $po->id) }}"
                                       method="POST" class="d-inline">
                                     @csrf
                                     <button type="submit" class="btn btn-primary"
@@ -27,6 +27,18 @@
                                         <i class="fas fa-paper-plane"></i> Kirim ke Supplier
                                     </button>
                                 </form>
+                            @elseif($po->status === 'sent')
+                                <button type="button" 
+                                        class="btn btn-success" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#confirmationModal">
+                                    <i class="fas fa-check"></i> Konfirmasi Pengiriman
+                                </button>
+                            @elseif($po->status === 'confirmed')
+                                <a href="{{ route('goods-receipts.create', $po->id) }}" 
+                                   class="btn btn-info">
+                                    <i class="fas fa-box"></i> Buat Goods Receipt
+                                </a>
                             @endif
                         </div>
                     </div>
@@ -36,12 +48,16 @@
                                 <h6 class="mb-3">Informasi PO:</h6>
                                 <table class="table table-sm table-borderless">
                                     <tr>
+                                        <td style="width: 150px">Nomor PR</td>
+                                        <td>: {{ $po->purchaseRequest->pr_number }}</td>
+                                    </tr>
+                                    <tr>
                                         <td style="width: 150px">Nomor PO</td>
-                                        <td>: {{ $purchaseOrder->po_number }}</td>
+                                        <td>: {{ $po->po_number }}</td>
                                     </tr>
                                     <tr>
                                         <td>Tanggal PO</td>
-                                        <td>: {{ $purchaseOrder->po_date->format('d/m/Y') }}</td>
+                                        <td>: {{ $po->po_date->format('d/m/Y') }}</td>
                                     </tr>
                                     <tr>
                                         <td>Status</td>
@@ -100,13 +116,13 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($purchaseOrder->items as $item)
+                                    @foreach($po->items as $item)
                                         <tr>
-                                            <td>{{ $item->supplierProduct->name }}</td>
+                                            <td>{{ $item->product_name }}</td>
                                             <td>{{ $item->quantity }}</td>
-                                            <td>{{ $item->supplierProduct->unit }}</td>
-                                            <td class="text-end">{{ number_format($item->price) }}</td>
-                                            <td class="text-end">{{ number_format($item->quantity * $item->price) }}</td>
+                                            <td>{{ $item->unit }}</td>
+                                            <td class="text-end">{{ number_format($item->unit_price) }}</td>
+                                            <td class="text-end">{{ number_format($item->quantity * $item->unit_price) }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -165,7 +181,46 @@
                     </div>
                 </div>
 
-                @if($purchaseOrder->status === 'sent' || $purchaseOrder->status === 'confirmed')
+                <!-- Konfirmasi Modal -->
+                <div class="modal fade" id="confirmationModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form action="{{ route('new-purchase-orders.confirm', $po->id) }}" method="POST">
+                                @csrf
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Konfirmasi Pengiriman</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Tanggal Konfirmasi</label>
+                                        <input type="date" name="confirmation_date" 
+                                               class="form-control" 
+                                               value="{{ date('Y-m-d') }}" 
+                                               required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Tanggal Pengiriman yang Dijanjikan</label>
+                                        <input type="date" name="confirmed_delivery_date" 
+                                               class="form-control" 
+                                               value="{{ date('Y-m-d', strtotime('+7 days')) }}" 
+                                               required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Catatan Supplier (opsional)</label>
+                                        <textarea name="supplier_notes" class="form-control" rows="3"></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                    <button type="submit" class="btn btn-success">Konfirmasi</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                @if($po->status === 'sent' || $po->status === 'confirmed')
                     <div class="card mt-4">
                         <div class="card-header">
                             <h5 class="mb-0">Penerimaan Barang</h5>

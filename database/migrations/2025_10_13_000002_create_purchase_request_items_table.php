@@ -25,6 +25,8 @@ return new class extends Migration
             $table->foreignId('purchase_request_id')->constrained()->onDelete('cascade');
             $table->string('product_name');
             $table->integer('quantity');
+            $table->string('unit')->default('pcs');
+            $table->integer('current_stock')->default(0);
             $table->text('notes')->nullable();
             $table->timestamps();
         });

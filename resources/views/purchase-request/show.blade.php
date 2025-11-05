@@ -18,6 +18,10 @@
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h4 class="mb-0">Detail Permintaan Pembelian</h4>
                         <div>
+                            <a href="{{ route('purchase-requests.pdf', $pr->id) }}" 
+                               class="btn btn-danger" target="_blank">
+                                <i class="fas fa-file-pdf"></i> Export PDF
+                            </a>
                             <a href="{{ route('purchase-requests.index') }}" class="btn btn-secondary">
                                 <i class="fas fa-arrow-left"></i> Kembali
                             </a>
